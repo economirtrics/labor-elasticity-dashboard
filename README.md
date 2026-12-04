@@ -13,24 +13,6 @@ Nothing is bundled or hard-coded: when BLS publishes a new jobs report, the next
 | **Over time** | The same elasticities re-estimated on a rolling window, so the latest window always ends at the newest data |
 | **Data and methods** | Per-series freshness (source, last observation, fetch time, status), CSV downloads, and the model written out |
 
-## Quick start
-
-```bash
-git clone <your-repo-url> && cd labor-elasticity-dashboard
-python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-streamlit run app.py
-```
-
-The app works without API keys. Free keys raise the rate limits and are worth adding before sharing a link:
-
-| Source | Without a key | With a key | Get one |
-|---|---|---|---|
-| FRED | Public CSV endpoint | JSON API, 120 requests per minute | <https://fred.stlouisfed.org/docs/api/api_key.html> |
-| BLS | API v1: 25 requests per day, 10 years each | API v2: 500 per day, 20 years each | <https://data.bls.gov/registrationEngine/> |
-
-Set them as environment variables (`FRED_API_KEY`, `BLS_API_KEY`), in `.streamlit/secrets.toml`, or paste them into the sidebar.
-
 ## The model
 
 For each unit *i* (an industry or a state) and a differencing horizon of *h* months (1, 3 or 12):
@@ -45,6 +27,24 @@ For each unit *i* (an industry or a state) and a differencing horizon of *h* mon
 - **Inference:** Newey-West (HAC) standard errors. The truncation lag is `(h − 1) + ⌊4(T/100)^(2/9)⌋`, which covers the serial correlation that overlapping *h*-month changes create by construction.
 - **Rolling estimates:** the regression is re-run on every trailing window (36 to 120 months). Windows that lose more than 40% of their months to sample exclusions are skipped rather than estimated on scraps.
 - **Pooled estimate:** `Δh log(E_it) = α_i + λ_t + η · Δh log(w_it) + ε_it` with unit and month fixed effects and unit-clustered standard errors. Month effects absorb every economy-wide shock, so η is identified only from units whose real wages moved differently in the same month.
+
+## Quick start
+
+```bash
+git clone (https://github.com/economirtrics/labor-elasticity-dashboard) && cd labor-elasticity-dashboard
+python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+The app works without API keys. Free keys raise the rate limits and are worth adding before sharing a link:
+
+| Source | Without a key | With a key | Get one |
+|---|---|---|---|
+| FRED | Public CSV endpoint | JSON API, 120 requests per minute | <https://fred.stlouisfed.org/docs/api/api_key.html> |
+| BLS | API v1: 25 requests per day, 10 years each | API v2: 500 per day, 20 years each | <https://data.bls.gov/registrationEngine/> |
+
+Set them as environment variables (`FRED_API_KEY`, `BLS_API_KEY`), in `.streamlit/secrets.toml`, or paste them into the sidebar.
 
 ### Data handling choices
 
