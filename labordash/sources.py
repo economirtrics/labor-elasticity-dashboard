@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import io
 import os
+import re
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -54,7 +55,8 @@ def _request(method: str, url: str, *, retries: int = 3, timeout: int = 30, **kw
         except (requests.ConnectionError, requests.Timeout) as exc:
             last = exc
         time.sleep(1.5 ** attempt)
-    raise FetchError(f"{url}: {last}")
+    detail = re.sub(r"api_key=[^&\s]+", "api_key=***", str(last))  # never show a key in an error
+    raise FetchError(f"{url}: {detail}")
 
 
 def _to_series(dates, values, name: str) -> pd.Series:

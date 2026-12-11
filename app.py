@@ -104,8 +104,8 @@ with st.sidebar:
     with st.expander("API keys (optional)"):
         st.caption("Without keys the app uses FRED's public CSV endpoint and the BLS v1 API (25 requests per day). "
                    "Free keys raise those limits.")
-        fred_key = st.text_input("FRED API key", value=_secret("FRED_API_KEY"), type="password")
-        bls_key = st.text_input("BLS API key", value=_secret("BLS_API_KEY"), type="password")
+        fred_key = st.text_input("FRED API key", type="password") or _secret("FRED_API_KEY")
+        bls_key = st.text_input("BLS API key", type="password") or _secret("BLS_API_KEY")
     if st.button("Refresh data now"):
         get_data.clear()
         st.session_state["force"] = True
@@ -298,7 +298,8 @@ For each unit *i* the app estimates, on log changes over *h* = {horizon} month{'
 
 **How to read η.** These are reduced-form elasticities, not structural ones. Wages and employment are determined
 together, so a single equation cannot separate the labor demand curve from the labor supply curve. A negative η says
-wage-side shocks dominated in that unit and period; a positive η says demand-side shocks did. Average hourly earnings
+wage-side shocks dominated in that unit and period; a positive η says demand-side shocks did. The demand control also
+depends on employment, so γ is not a causal effect of demand. Average hourly earnings
 also shift when the mix of workers changes, even if nobody's pay does. Separating supply from demand needs an
 instrument or a policy experiment, which is the natural next module for this project.
 """
